@@ -1,36 +1,102 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# AI-Powered Text Summarizer
 
-## Getting Started
+A full-stack web application that allows users to paste long text and generate AI-powered summaries with selectable styles. Built with **Next.js 15**, **PostgreSQL (via Prisma)**, **Tailwind CSS**, and the **OpenAI API**.
 
-First, run the development server:
+## 🚀 Features
+
+- **Text Summarization**
+  Paste long text and get a summary generated using OpenAI models.
+
+- **Summary Styles**
+  Choose between **Concise**, **Detailed**, and **Bullets** output formats.
+
+- **Persistence**
+  Summaries (original text + result + metadata) are stored in PostgreSQL.
+
+- **Search & Filter**
+  Query summaries by text content, summary text, or style.
+
+- **Pagination**
+  Infinite scroll / “Load More” support with cursor-based pagination.
+
+- **Rate Limiting**
+  Basic per-IP guard against abuse.
+
+- **Markdown Rendering**
+  Summaries are rendered with proper formatting (bold, lists, code blocks, etc.).
+
+## 🛠️ Tech Stack
+
+- **Frontend**: Next.js 15 (App Router), React 19, TailwindCSS 4, ShadCN UI
+- **Backend**: Next.js API routes (`app/api/`)
+- **Database**: PostgreSQL with Prisma ORM
+- **AI Integration**: OpenAI API (Responses API)
+- **Validation**: Zod
+- **Other Utilities**: `react-markdown`, `remark-gfm`, `sonner` (toast), Lucide icons
+
+## ⚙️ Setup
+
+### 1. Clone and Install
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+git clone https://github.com/azurespheredev/full-throttle-media-test.git
+cd full-throttle-media-test
+pnpm install
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### 2. Configure Environment
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Create `.env` from `.env.example`:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+OPENAI_API_KEY="your-openai-key"
+OPENAI_MODEL="gpt-4o-mini"
+DATABASE_URL="postgresql://postgres:password@localhost:5432/full_throttle_media"
+```
 
-## Learn More
+### 3. Database Migration
 
-To learn more about Next.js, take a look at the following resources:
+```bash
+pnpm postinstall
+pnpm prisma:reset
+pnpm prisma:migrate
+```
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+### 4. Run Dev Server
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+pnpm dev
+```
 
-## Deploy on Vercel
+Visit [http://localhost:3000](http://localhost:3000).
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## 📖 API Endpoints
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+### `POST /api/summarize`
+
+- Body:
+
+  ```json
+  {
+    "text": "long input text here",
+    "style": "concise" | "detailed" | "bullets"
+  }
+  ```
+
+- Response: Saved summary object.
+
+### `GET /api/summaries`
+
+- Query params:
+
+  - `q`: search term
+  - `style`: CONCISE | DETAILED | BULLETS
+  - `cursor`: pagination cursor
+  - `limit`: max items (default 10, max 50)
+
+## 🧑‍💻 Notes
+
+- **Chunking**: Long inputs are split into ~8k-token chunks, summarized individually, then recombined.
+- **Rate Limiting**: Naive per-IP fixed window. Replace with Redis/Upstash for production-grade scaling.
+- **Markdown**: Summaries may include formatting (bold, lists, code) → rendered with `react-markdown`.
+- **DB Model**: Prisma `Summary` with fields: `id`, `text`, `summary`, `style`, `model`, `createdAt`.
