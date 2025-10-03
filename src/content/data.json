@@ -1,0 +1,29 @@
+{
+  "title": "AI Summarizer",
+  "description": "A web app that allows users to paste in long text and get an AI generated summary.",
+  "instruction": "Paste long text, choose a style, and generate a clean summary. Previous results appear below.",
+  "text": {
+    "inputPlaceholder": "Type or paste text to summarize...",
+    "styleLabel": "Style",
+    "submitButton": "Summarize"
+  },
+  "search": {
+    "inputPlaceholder": "Search past summaries...",
+    "searchButton": "Search",
+    "clearButton": "Clear"
+  },
+  "result": {
+    "originalText": "Original Text",
+    "loadMore": "Load More",
+    "noMoreResults": "No more results"
+  },
+  "summaryMessage": {
+    "success": "Summary generated successfully!",
+    "error": "Error generating summary: "
+  },
+  "copyText": {
+    "success": "Copied the summary to clipboard!",
+    "error": "Failed to copy text: "
+  },
+  "footer": "Created by Andrew for the technical assessment submission. 10/03/2025"
+}
